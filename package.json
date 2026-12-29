@@ -1,0 +1,35 @@
+{
+  "author": "Hanshik Raj Nagula, Founder of Veltrix Solutions",
+  "bin": {
+    "chessdb": "bin/chessdb.js",
+    "chessdb-veltrix": "bin/chessdb.js"
+  },
+  "description": "ChessDB: encode JSON/text into chess boards (FEN sequence) and decode it back with a CRC32 checksum. 28 bytes per board.",
+  "files": [
+    "chessdb.js",
+    "bin/chessdb.js",
+    "index.html",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://pro451.github.io/chessdb-veltrix/",
+  "keywords": [
+    "chess",
+    "fen",
+    "encoding",
+    "database",
+    "steganography",
+    "veltrix"
+  ],
+  "license": "MIT",
+  "main": "chessdb.js",
+  "name": "chessdb-veltrix",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pro451/chessdb-veltrix"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "version": "1.0.1"
+}

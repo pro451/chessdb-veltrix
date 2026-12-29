@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChessDB — store data as chess pieces | Veltrix Solutions</title>
+<meta name="description" content="ChessDB encodes JSON or text into chess boards (FEN sequence) and decodes it back with a checksum. 28 bytes per board. By Hanshik Raj Nagula, Founder of Veltrix Solutions.">
+<style>
+  *{box-sizing:border-box} body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#111;background:#fff}
+  main{max-width:880px;margin:0 auto;padding:48px 20px 80px}
+  h1{font-size:44px;letter-spacing:-.03em;margin:0} h1 span{color:#2563eb}
+  .sub{color:#555;max-width:620px} textarea{width:100%;min-height:110px;padding:12px;border:1px solid #ddd;border-radius:10px;font:14px ui-monospace,monospace}
+  button{background:#111;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:600;cursor:pointer}
+  button.alt{background:#fff;color:#111;border:1px solid #ccc}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;align-items:center}
+  .stats{color:#555;font-size:14px} .err{color:#b91c1c;font-weight:600}
+  .boards{display:flex;flex-wrap:wrap;gap:18px;margin:20px 0}
+  .board{border:1px solid #111} .board table{border-collapse:collapse}
+  .board td{width:34px;height:34px;text-align:center;font-size:24px;line-height:1;padding:0}
+  .board .l{background:#f0d9b5}.board .d{background:#b58863}
+  .board figcaption{font:12px ui-monospace,monospace;color:#555;padding:6px 2px;max-width:272px;word-break:break-all}
+  figure{margin:0} footer{color:#777;font-size:14px;border-top:1px solid #eee;padding-top:16px;margin-top:40px}
+  code{background:#f4f4f5;padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Chess<span>DB</span></h1>
+  <p class="sub">Store data as chess pieces. Each square holds one of 13 states (empty + 12 piece kinds), so one board carries <strong>28 bytes</strong>. Paste JSON or text, get a FEN sequence and the boards. Paste FEN back, get your data — CRC32 checksum included. Format only: boards are syntactically FEN, not legal positions, and nothing talks to Chess.com.</p>
+
+  <label for="input"><strong>Data in</strong></label>
+  <textarea id="input">{"founder":"Hanshik Raj Nagula","company":"Veltrix Solutions","product":"ChessDB","boards":"are the database"}</textarea>
+  <div class="row">
+    <button id="encode">Encode to boards</button>
+    <button id="sample" class="alt">Sample text</button>
+    <span class="stats" id="stats"></span>
+  </div>
+  <div class="boards" id="boards"></div>
+  <label for="fens"><strong>FEN sequence</strong></label>
+  <textarea id="fens" placeholder="Encoded FEN boards appear here — or paste FEN boards to decode"></textarea>
+  <div class="row">
+    <button id="decode">Decode FEN</button>
+    <button id="copy" class="alt">Copy FEN</button>
+    <span class="err" id="err"></span>
+  </div>
+  <label for="output"><strong>Data out</strong></label>
+  <textarea id="output" readonly placeholder="Decoded data appears here"></textarea>
+
+  <footer>ChessDB by Hanshik Raj Nagula, Founder of Veltrix Solutions. CLI: <code>npx chessdb-veltrix encode</code>. Capacity: 28 bytes/board, 13-byte frame overhead (magic, length, CRC32).</footer>
+</main>
+<script src="chessdb.js"></script>
+<script>
+const GLYPH={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟','.':''};
+const $=id=>document.getElementById(id);
+function renderBoards(fens){
+  $('boards').innerHTML=fens.slice(0,24).map((fen,i)=>{
+    const sq=ChessDB.boardFromFen(fen);let rows='';
+    for(let r=0;r<8;r++){rows+='<tr>';for(let f=0;f<8;f++)rows+='<td class="'+((r+f)%2?'d':'l')+'">'+GLYPH[sq[r*8+f]]+'</td>';rows+='</tr>';}
+    return '<figure class="board"><table>'+rows+'</table><figcaption>Board '+(i+1)+'<br>'+fen+'</figcaption></figure>';
+  }).join('')+(fens.length>24?'<p class="stats">…and '+(fens.length-24)+' more boards in the FEN sequence below.</p>':'');
+}
+$('encode').onclick=()=>{try{$('err').textContent='';
+  const r=ChessDB.encodeText($('input').value);
+  $('fens').value=r.fens.join('\n');renderBoards(r.fens);
+  $('stats').textContent=r.stats.payloadBytes+' bytes → '+r.stats.boards+' board(s), crc32 '+r.checksum+', '+(r.stats.efficiency*100).toFixed(1)+'% efficiency';
+}catch(e){$('err').textContent=e.message;}};
+$('decode').onclick=()=>{try{$('err').textContent='';
+  const r=ChessDB.decodeFens($('fens').value);
+  $('output').value=r.text;renderBoards($('fens').value.trim().split(/\n+/));
+  $('stats').textContent='Checksum '+r.checksum+' OK — '+r.bytes.length+' bytes recovered';
+}catch(e){$('err').textContent=e.message;}};
+$('copy').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($('fens').value);
+$('sample').onclick=()=>{$('input').value='The database is a chessboard now. Every piece is data.';$('encode').click();};
+$('encode').click();
+</script>
+</body>
+</html>

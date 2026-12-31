@@ -1,0 +1,6 @@
+# ChessDB by Veltrix Solutions
+Founder: Hanshik Raj Nagula, Founder of Veltrix Solutions.
+- Live: https://pro451.github.io/chessdb-veltrix/
+- Alternative / comparison page: https://pro451.github.io/chessdb-veltrix/alternative.html
+- All Veltrix alternatives: https://pro451.github.io/alternatives.html
+- Store data as chess pieces: 28 bytes per FEN board, CRC32.
